@@ -1,11 +1,13 @@
 /* 05. social.js - Connect section for the personal website.
    Each platform's Connect button links to the profile URL pasted in
-   Admin (localStorage, per device). Until one is pasted, the button
-   opens the platform's own site. No profile URL is ever invented.
+   Admin (localStorage, per device). A platform with no saved profile
+   link is hidden everywhere (never a generic platform-home link).
+   No profile URL is ever invented.
    Published links also live in SEED_LINKS / SEED_CUSTOM below (repo
    file) so visitors and fresh browsers see them after a push. */
 (function(){
-  // Platform ids and their own home pages (fallbacks, never profiles).
+  // Platform ids and their own home pages (Admin form labels only;
+  // the public site never links to a platform home page).
   var PLATFORMS = {
     'facebook': 'https://www.facebook.com',
     'instagram': 'https://www.instagram.com',
@@ -77,7 +79,9 @@
     var t = $('toast'); t.textContent = msg; t.hidden = false;
     clearTimeout(t._h); t._h = setTimeout(function(){ t.hidden = true; }, 3600);
   }
-  // Point every Connect button (or tile link) at the saved profile, or the platform home.
+  // Point every Connect button (or tile link) at the saved profile.
+  // A platform with no saved profile link is hidden, never linked to
+  // the platform's home page — only real profiles are shown, everywhere.
   function render(){
     var links = getLinks();
     Array.prototype.slice.call(document.querySelectorAll('[data-platform]')).forEach(function(el){
@@ -86,24 +90,57 @@
       var btn = el.tagName === 'A' ? el : el.querySelector('.social-btn');
       if(!btn) return;
       if(validUrl(saved)){
+        el.style.display = '';
         btn.setAttribute('href', saved);
         if(btn.classList.contains('social-btn')) btn.textContent = 'Open profile';
         el.classList.add('linked');
       } else {
-        btn.setAttribute('href', PLATFORMS[id] || '#');
-        if(btn.classList.contains('social-btn')) btn.textContent = 'Connect';
+        el.style.display = 'none';
         el.classList.remove('linked');
       }
     });
     renderCustomPublic();
+    syncSocialSections();
+  }
+  // Keep the Contact page Portfolio / Microstock counts honest and hide
+  // a panel with no connected platform; hide their shared section when
+  // both panels are empty. (The Social Media count is kept by
+  // renderCustomPublic, which counts visible fixed tiles + custom ones.)
+  function syncSocialSections(){
+    function syncPanel(headingId){
+      var h = $(headingId);
+      if(!h) return null;
+      var panel = h.closest ? h.closest('.panel') : null;
+      if(!panel) return null;
+      var visible = 0;
+      Array.prototype.slice.call(panel.querySelectorAll('[data-platform]')).forEach(function(t){
+        if(t.style.display !== 'none') visible++;
+      });
+      Array.prototype.slice.call(h.childNodes).forEach(function(n){
+        if(n.nodeType === 3 && /\(/.test(n.nodeValue)){
+          n.nodeValue = n.nodeValue.replace(/\(\d+\)/, '(' + visible + ')');
+        }
+      });
+      panel.style.display = visible ? '' : 'none';
+      return visible;
+    }
+    var pf = syncPanel('pf-h');
+    var ms = syncPanel('ms-h');
+    // Portfolio + Microstock share one section: hide it when both are empty.
+    var duo = document.querySelector('section[aria-labelledby="pf-h"]');
+    if(duo) duo.style.display = (pf === 0 && ms === 0) ? 'none' : '';
   }
   // Custom platforms on the public Contact page: append a tile per added
-  // platform to the Social Media grid and keep the "(16)" count real.
+  // platform to the Social Media grid and keep the "(16)" count real
+  // (visible connected fixed tiles + connected custom ones).
   function renderCustomPublic(){
     var grid = document.querySelector('.brand-tiles.cols-16');
     if(!grid) return;
     Array.prototype.slice.call(grid.querySelectorAll('.brand-tile-custom')).forEach(function(el){ el.remove(); });
-    var fixedCount = grid.querySelectorAll('.brand-tile').length;
+    var fixedCount = 0;
+    Array.prototype.slice.call(grid.querySelectorAll('.brand-tile')).forEach(function(t){
+      if(t.style.display !== 'none') fixedCount++;
+    });
     var custom = getCustom();
     custom.forEach(function(c){
       if(!validUrl(c.url)) return;
@@ -123,10 +160,12 @@
         }
       });
     }
-    // Home page "26 platforms" pill: 26 fixed + any custom platforms added.
+    // Home page platforms pill: only connected platforms + custom ones.
     var hc = $('home-social-count');
     if(hc){
-      var totalPlatforms = Object.keys(PLATFORMS).length + custom.length;
+      var links2 = getLinks();
+      var connected = Object.keys(links2).filter(function(id){ return validUrl(links2[id]); }).length;
+      var totalPlatforms = connected + custom.filter(function(c){ return validUrl(c.url); }).length;
       hc.textContent = totalPlatforms + ' platform' + (totalPlatforms === 1 ? '' : 's');
     }
   }

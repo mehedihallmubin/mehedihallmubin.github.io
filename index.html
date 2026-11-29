@@ -1257,7 +1257,7 @@ html.light .admin-dash-modal,html.light .admin-side{background:#fff;color:var(--
         <div class="hp-stats">
           <div class="hp-stat"><span class="hp-stat-ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg></span><b>5+</b><span>Years<br>Experience</span></div>
           <div class="hp-stat"><span class="hp-stat-ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 2 9 4.9-9 4.9-9-4.9z"/><path d="m3 11.9 9 4.9 9-4.9"/><path d="m3 16.9 9 4.9 9-4.9"/></svg></span><b>10+</b><span>Projects<br>Completed</span></div>
-          <div class="hp-stat"><span class="hp-stat-ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.9"/><path d="M16 3.1a4 4 0 0 1 0 7.8"/></svg></span><b>9</b><span>Brands<br>Worked With</span></div>
+          <div class="hp-stat"><span class="hp-stat-ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.9"/><path d="M16 3.1a4 4 0 0 1 0 7.8"/></svg></span><b>10</b><span>Brands<br>Worked With</span></div>
           <div class="hp-stat"><span class="hp-stat-ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 21h8M12 17v4M7 4h10v6a5 5 0 0 1-10 0z"/><path d="M7 6H4a1 1 0 0 0-1 1c0 2.5 2 4 4 4M17 6h3a1 1 0 0 1 1 1c0 2.5-2 4-4 4"/></svg></span><b>100%</b><span>Client<br>Satisfaction</span></div>
         </div>
         <div class="hp-skills" id="skills">
@@ -1359,6 +1359,14 @@ html.light .admin-dash-modal,html.light .admin-side{background:#fff;color:var(--
   <div class="wrap"><span>&copy; 2026 <b>Mehedi H. All Mubin</b></span><span class="home-foot-div" aria-hidden="true"></span><span><a href="mailto:mehedih.allmubin@gmail.com"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M22 7l-10 6L2 7"/></svg> mehedih.allmubin@gmail.com</a></span></div>
 </footer>
 <!-- Reviews Admin: settings panel (discreet, opened from the footer Admin link) -->
+<!-- 17. admin-dashboard.html — Admin dashboard (Option A, liquid glass).
+     SOURCE OF TRUTH for the admin panel. Splice into all 6 page sources with
+     apply-admin-dashboard.py (replaces the old admin-modal block
+     up to the toast div). Then run 00. build.py.
+     ALL form IDs below must stay exactly as-is — 03/05/13/14/15/16.js read them.
+     Real data only: stats/donut/at-a-glance read localStorage counts;
+     views/visitors + the analytics chart are honest empty states (static site
+     tracks nothing); recent activity logs real admin opens to localStorage. -->
 <!-- 17. admin-dashboard.html — Admin dashboard (Option A, liquid glass).
      SOURCE OF TRUTH for the admin panel. Splice into all 6 page sources with
      apply-admin-dashboard.py (replaces the old admin-modal block
@@ -2101,12 +2109,14 @@ html.light .admin-dash-modal,html.light .admin-side{background:#fff;color:var(--
   }
   // ---- Admin dashboard (Option A) ----
   // Real counts only: blog posts + manual reviews + brands come from
-  // localStorage (defaults where the site ships them); social (26),
-  // community (9) and texts (29) are fixed section sizes. Views/visitors
-  // are 0 — this static site tracks nothing. Recent activity logs real
-  // admin opens to localStorage; nothing here is invented.
+  // localStorage (defaults where the site ships them); social counts
+  // platforms actually connected, community counts real invite links
+  // (0 until one is saved), texts is the fixed 29-field size.
+  // Views/visitors are 0 — this static site tracks nothing. Recent
+  // activity logs real admin opens to localStorage; nothing here is
+  // invented.
   var K_ACT='pw_admin_activity';
-  var DS_FIXED={social:26, community:9, texts:29};
+  var DS_FIXED={texts:29};
   // Published seed data (set by 15. blog.js / 05. social.js on load).
   // Used only when this device never saved the key — the seed is what
   // visitors see, so the dashboard counts should match it.
@@ -2127,7 +2137,7 @@ html.light .admin-dash-modal,html.light .admin-side{background:#fff;color:var(--
   function countArr(k){ try{ var a=JSON.parse(readSeeded(k,'[]')); return Array.isArray(a)?a.length:0; }catch(e){ return 0; } }
   function getCounts(){
     var brands=read('pw_brands');
-    var bn=9; // site ships 9 real brands; an edited list lives in pw_brands
+    var bn=10; // site ships 10 real brands; an edited list lives in pw_brands
     if(brands){ try{ var a=JSON.parse(brands); if(Array.isArray(a)) bn=a.length; }catch(e){} }
     // Social = platforms actually added (fixed with a saved profile link
     // + custom platforms), not the 26 fixed slots.
@@ -2137,8 +2147,14 @@ html.light .admin-dash-modal,html.light .admin-side{background:#fff;color:var(--
       Object.keys(lk).forEach(function(id){ if(/^https?:\/\/.+/.test(lk[id]||'')) sc++; });
     }catch(e){}
     try{ var cu=JSON.parse(readSeeded('pw_social_custom','[]')); if(Array.isArray(cu)) cu.forEach(function(c){ if(c && /^https?:\/\/.+/.test(c.url||'')) sc++; }); }catch(e){}
+    // Community = invite links actually saved, not the 9 fixed slots.
+    var cc=0;
+    try{
+      var cl=JSON.parse(read('pw_community_links')||'{}');
+      Object.keys(cl).forEach(function(id){ if(/^https?:\/\/.+/.test(cl[id]||'')) cc++; });
+    }catch(e){}
     return {posts:countArr('pw_blog_posts'), brands:bn, reviews:countArr(K_MANUAL),
-      social:sc, community:DS_FIXED.community, texts:DS_FIXED.texts};
+      social:sc, community:cc, texts:DS_FIXED.texts};
   }
   function setTxt(id,v){ var el=$(id); if(el) el.textContent=v; }
   function relTime(ts){
@@ -2917,12 +2933,14 @@ html.light .admin-dash-modal,html.light .admin-side{background:#fff;color:var(--
 })();</script>
 <script>/* 05. social.js - Connect section for the personal website.
    Each platform's Connect button links to the profile URL pasted in
-   Admin (localStorage, per device). Until one is pasted, the button
-   opens the platform's own site. No profile URL is ever invented.
+   Admin (localStorage, per device). A platform with no saved profile
+   link is hidden everywhere (never a generic platform-home link).
+   No profile URL is ever invented.
    Published links also live in SEED_LINKS / SEED_CUSTOM below (repo
    file) so visitors and fresh browsers see them after a push. */
 (function(){
-  // Platform ids and their own home pages (fallbacks, never profiles).
+  // Platform ids and their own home pages (Admin form labels only;
+  // the public site never links to a platform home page).
   var PLATFORMS = {
     'facebook': 'https://www.facebook.com',
     'instagram': 'https://www.instagram.com',
@@ -2994,7 +3012,9 @@ html.light .admin-dash-modal,html.light .admin-side{background:#fff;color:var(--
     var t = $('toast'); t.textContent = msg; t.hidden = false;
     clearTimeout(t._h); t._h = setTimeout(function(){ t.hidden = true; }, 3600);
   }
-  // Point every Connect button (or tile link) at the saved profile, or the platform home.
+  // Point every Connect button (or tile link) at the saved profile.
+  // A platform with no saved profile link is hidden, never linked to
+  // the platform's home page — only real profiles are shown, everywhere.
   function render(){
     var links = getLinks();
     Array.prototype.slice.call(document.querySelectorAll('[data-platform]')).forEach(function(el){
@@ -3003,24 +3023,57 @@ html.light .admin-dash-modal,html.light .admin-side{background:#fff;color:var(--
       var btn = el.tagName === 'A' ? el : el.querySelector('.social-btn');
       if(!btn) return;
       if(validUrl(saved)){
+        el.style.display = '';
         btn.setAttribute('href', saved);
         if(btn.classList.contains('social-btn')) btn.textContent = 'Open profile';
         el.classList.add('linked');
       } else {
-        btn.setAttribute('href', PLATFORMS[id] || '#');
-        if(btn.classList.contains('social-btn')) btn.textContent = 'Connect';
+        el.style.display = 'none';
         el.classList.remove('linked');
       }
     });
     renderCustomPublic();
+    syncSocialSections();
+  }
+  // Keep the Contact page Portfolio / Microstock counts honest and hide
+  // a panel with no connected platform; hide their shared section when
+  // both panels are empty. (The Social Media count is kept by
+  // renderCustomPublic, which counts visible fixed tiles + custom ones.)
+  function syncSocialSections(){
+    function syncPanel(headingId){
+      var h = $(headingId);
+      if(!h) return null;
+      var panel = h.closest ? h.closest('.panel') : null;
+      if(!panel) return null;
+      var visible = 0;
+      Array.prototype.slice.call(panel.querySelectorAll('[data-platform]')).forEach(function(t){
+        if(t.style.display !== 'none') visible++;
+      });
+      Array.prototype.slice.call(h.childNodes).forEach(function(n){
+        if(n.nodeType === 3 && /\(/.test(n.nodeValue)){
+          n.nodeValue = n.nodeValue.replace(/\(\d+\)/, '(' + visible + ')');
+        }
+      });
+      panel.style.display = visible ? '' : 'none';
+      return visible;
+    }
+    var pf = syncPanel('pf-h');
+    var ms = syncPanel('ms-h');
+    // Portfolio + Microstock share one section: hide it when both are empty.
+    var duo = document.querySelector('section[aria-labelledby="pf-h"]');
+    if(duo) duo.style.display = (pf === 0 && ms === 0) ? 'none' : '';
   }
   // Custom platforms on the public Contact page: append a tile per added
-  // platform to the Social Media grid and keep the "(16)" count real.
+  // platform to the Social Media grid and keep the "(16)" count real
+  // (visible connected fixed tiles + connected custom ones).
   function renderCustomPublic(){
     var grid = document.querySelector('.brand-tiles.cols-16');
     if(!grid) return;
     Array.prototype.slice.call(grid.querySelectorAll('.brand-tile-custom')).forEach(function(el){ el.remove(); });
-    var fixedCount = grid.querySelectorAll('.brand-tile').length;
+    var fixedCount = 0;
+    Array.prototype.slice.call(grid.querySelectorAll('.brand-tile')).forEach(function(t){
+      if(t.style.display !== 'none') fixedCount++;
+    });
     var custom = getCustom();
     custom.forEach(function(c){
       if(!validUrl(c.url)) return;
@@ -3040,10 +3093,12 @@ html.light .admin-dash-modal,html.light .admin-side{background:#fff;color:var(--
         }
       });
     }
-    // Home page "26 platforms" pill: 26 fixed + any custom platforms added.
+    // Home page platforms pill: only connected platforms + custom ones.
     var hc = $('home-social-count');
     if(hc){
-      var totalPlatforms = Object.keys(PLATFORMS).length + custom.length;
+      var links2 = getLinks();
+      var connected = Object.keys(links2).filter(function(id){ return validUrl(links2[id]); }).length;
+      var totalPlatforms = connected + custom.filter(function(c){ return validUrl(c.url); }).length;
       hc.textContent = totalPlatforms + ' platform' + (totalPlatforms === 1 ? '' : 's');
     }
   }
@@ -3430,7 +3485,7 @@ html.light .admin-dash-modal,html.light .admin-side{background:#fff;color:var(--
   // Published posts shipped in the repo (seed). Visitors and fresh browsers
   // see these. Admin saves to localStorage, which wins on this device.
   // Rio copies the Settings Backup JSON into this seed when publishing.
-  var SEED=[{"title": "TEST - seed cycle check", "text": "Temporary test post for the seed cycle.", "date": "2026-11-27T06:53:00.000Z"}, {"title": "Luna is coming soon", "text": "Very soon Luna talk.", "date": "2026-11-25T20:34:25.796Z"}];
+  var SEED=[{"title": "Luna is coming soon", "text": "Very soon Luna talk.", "date": "2026-11-25T20:34:25.796Z"}];
   window.PW_SEED_BLOG=SEED;
   var mem={};
   // Save the post list (localStorage first, memory fallback).
@@ -3716,12 +3771,7 @@ html.light .admin-dash-modal,html.light .admin-side{background:#fff;color:var(--
     {title: 'Blog', snippet: 'Notes and updates.', target: 'blog.html', section: 'Blog', page: true},
     {title: 'Experience', snippet: 'Roles, places and dates as they happened.', target: 'work.html#experience', section: 'Experience'},
     {title: 'Services', snippet: 'Graphic design, video editing, social media, digital marketing, e-commerce, education content.', target: 'work.html#services', section: 'Services'},
-    {title: 'Connect', snippet: 'My profiles on 26 platforms.', target: 'contact.html#connect', section: 'Connect', page: true},
-    {title: 'Community', snippet: 'My groups and servers — Discord, WhatsApp, Telegram, Facebook.', target: 'contact.html#community', section: 'Community', page: true},
-    {title: 'Discord', snippet: 'Join my Discord server.', target: 'contact.html#community', section: 'Community'},
-    {title: 'WhatsApp Group', snippet: 'Join my WhatsApp group.', target: 'contact.html#community', section: 'Community'},
-    {title: 'Telegram', snippet: 'Join my Telegram group.', target: 'contact.html#community', section: 'Community'},
-    {title: 'Facebook Group', snippet: 'Join my Facebook group.', target: 'contact.html#community', section: 'Community'},
+    {title: 'Connect', snippet: 'My social profiles.', target: 'contact.html#connect', section: 'Connect', page: true},
     {title: 'Graphic Designer & Video Editor — Jax Corporation', snippet: 'Experience — work.html.', target: 'work.html#experience', section: 'Experience'},
     {title: 'Founder — QuickShoppingNow (QSN)', snippet: 'Experience — work.html.', target: 'work.html#experience', section: 'Experience'},
     {title: 'Founder — LUXAUR', snippet: 'Experience — work.html.', target: 'work.html#experience', section: 'Experience'},
@@ -3899,8 +3949,9 @@ html.light .admin-dash-modal,html.light .admin-side{background:#fff;color:var(--
 </script>
 <script>/* 13. community.js - Community section for the personal website.
    Join links per community, saved in Admin (localStorage, per device).
-   Until a real invite link is pasted, the Join button opens the
-   platform's own site. No invite link is ever invented. */
+   A community with no saved invite link is hidden, and the whole
+   Communities section hides when none has a real link.
+   No invite link is ever invented. */
 (function(){
   var KEY='pw_community_links';
   var mem={};
@@ -3913,18 +3964,33 @@ html.light .admin-dash-modal,html.light .admin-side{background:#fff;color:var(--
   // Load the saved invite links (empty object when none are saved).
   function getLinks(){ try{ return JSON.parse(read()||'{}'); }catch(e){ return {}; } }
   // Platform homepages used while no real invite link is saved.
+  // (Admin form labels only; the public site never links to them.)
   var DEFAULTS={ discord:'https://discord.com', whatsapp:'https://www.whatsapp.com', telegram:'https://telegram.org', facebook:'https://www.facebook.com', youtube:'https://www.youtube.com', reddit:'https://www.reddit.com', instagram:'https://www.instagram.com', x:'https://x.com', linkedin:'https://www.linkedin.com' };
   // Apply the saved links to the Join buttons (the cards live on Home only).
+  // A community with no saved invite link is hidden; the whole section
+  // hides when none has a real link. The heading count follows the
+  // visible (connected) communities.
   function render(){
     var links=getLinks();
+    var visible=0;
     Array.prototype.slice.call(document.querySelectorAll('[data-community]')).forEach(function(el){
       var key=el.getAttribute('data-community');
       var url=(links[key]||'').trim();
       var a = el.tagName === 'A' ? el : el.querySelector('.community-join');
       if(!a) return;
-      if(url){ a.setAttribute('href',url); a.classList.add('linked'); }
-      else { a.setAttribute('href',DEFAULTS[key]||'#'); a.classList.remove('linked'); }
+      if(url){ el.style.display=''; a.setAttribute('href',url); a.classList.add('linked'); visible++; }
+      else { el.style.display='none'; a.classList.remove('linked'); }
     });
+    var h=$('community-h');
+    if(h){
+      Array.prototype.slice.call(h.childNodes).forEach(function(n){
+        if(n.nodeType===3 && /\(/.test(n.nodeValue)){
+          n.nodeValue=n.nodeValue.replace(/\(\d+\)/,'('+visible+')');
+        }
+      });
+    }
+    var sec=$('community');
+    if(sec) sec.style.display = visible ? '' : 'none';
   }
   // Fill the Admin fields with the saved links.
   function fillAdmin(){

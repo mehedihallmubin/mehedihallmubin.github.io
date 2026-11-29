@@ -1,7 +1,8 @@
 /* 13. community.js - Community section for the personal website.
    Join links per community, saved in Admin (localStorage, per device).
-   Until a real invite link is pasted, the Join button opens the
-   platform's own site. No invite link is ever invented. */
+   A community with no saved invite link is hidden, and the whole
+   Communities section hides when none has a real link.
+   No invite link is ever invented. */
 (function(){
   var KEY='pw_community_links';
   var mem={};
@@ -14,18 +15,33 @@
   // Load the saved invite links (empty object when none are saved).
   function getLinks(){ try{ return JSON.parse(read()||'{}'); }catch(e){ return {}; } }
   // Platform homepages used while no real invite link is saved.
+  // (Admin form labels only; the public site never links to them.)
   var DEFAULTS={ discord:'https://discord.com', whatsapp:'https://www.whatsapp.com', telegram:'https://telegram.org', facebook:'https://www.facebook.com', youtube:'https://www.youtube.com', reddit:'https://www.reddit.com', instagram:'https://www.instagram.com', x:'https://x.com', linkedin:'https://www.linkedin.com' };
   // Apply the saved links to the Join buttons (the cards live on Home only).
+  // A community with no saved invite link is hidden; the whole section
+  // hides when none has a real link. The heading count follows the
+  // visible (connected) communities.
   function render(){
     var links=getLinks();
+    var visible=0;
     Array.prototype.slice.call(document.querySelectorAll('[data-community]')).forEach(function(el){
       var key=el.getAttribute('data-community');
       var url=(links[key]||'').trim();
       var a = el.tagName === 'A' ? el : el.querySelector('.community-join');
       if(!a) return;
-      if(url){ a.setAttribute('href',url); a.classList.add('linked'); }
-      else { a.setAttribute('href',DEFAULTS[key]||'#'); a.classList.remove('linked'); }
+      if(url){ el.style.display=''; a.setAttribute('href',url); a.classList.add('linked'); visible++; }
+      else { el.style.display='none'; a.classList.remove('linked'); }
     });
+    var h=$('community-h');
+    if(h){
+      Array.prototype.slice.call(h.childNodes).forEach(function(n){
+        if(n.nodeType===3 && /\(/.test(n.nodeValue)){
+          n.nodeValue=n.nodeValue.replace(/\(\d+\)/,'('+visible+')');
+        }
+      });
+    }
+    var sec=$('community');
+    if(sec) sec.style.display = visible ? '' : 'none';
   }
   // Fill the Admin fields with the saved links.
   function fillAdmin(){

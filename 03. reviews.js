@@ -90,12 +90,14 @@
   }
   // ---- Admin dashboard (Option A) ----
   // Real counts only: blog posts + manual reviews + brands come from
-  // localStorage (defaults where the site ships them); social (26),
-  // community (9) and texts (29) are fixed section sizes. Views/visitors
-  // are 0 — this static site tracks nothing. Recent activity logs real
-  // admin opens to localStorage; nothing here is invented.
+  // localStorage (defaults where the site ships them); social counts
+  // platforms actually connected, community counts real invite links
+  // (0 until one is saved), texts is the fixed 29-field size.
+  // Views/visitors are 0 — this static site tracks nothing. Recent
+  // activity logs real admin opens to localStorage; nothing here is
+  // invented.
   var K_ACT='pw_admin_activity';
-  var DS_FIXED={social:26, community:9, texts:29};
+  var DS_FIXED={texts:29};
   // Published seed data (set by 15. blog.js / 05. social.js on load).
   // Used only when this device never saved the key — the seed is what
   // visitors see, so the dashboard counts should match it.
@@ -116,7 +118,7 @@
   function countArr(k){ try{ var a=JSON.parse(readSeeded(k,'[]')); return Array.isArray(a)?a.length:0; }catch(e){ return 0; } }
   function getCounts(){
     var brands=read('pw_brands');
-    var bn=9; // site ships 9 real brands; an edited list lives in pw_brands
+    var bn=10; // site ships 10 real brands; an edited list lives in pw_brands
     if(brands){ try{ var a=JSON.parse(brands); if(Array.isArray(a)) bn=a.length; }catch(e){} }
     // Social = platforms actually added (fixed with a saved profile link
     // + custom platforms), not the 26 fixed slots.
@@ -126,8 +128,14 @@
       Object.keys(lk).forEach(function(id){ if(/^https?:\/\/.+/.test(lk[id]||'')) sc++; });
     }catch(e){}
     try{ var cu=JSON.parse(readSeeded('pw_social_custom','[]')); if(Array.isArray(cu)) cu.forEach(function(c){ if(c && /^https?:\/\/.+/.test(c.url||'')) sc++; }); }catch(e){}
+    // Community = invite links actually saved, not the 9 fixed slots.
+    var cc=0;
+    try{
+      var cl=JSON.parse(read('pw_community_links')||'{}');
+      Object.keys(cl).forEach(function(id){ if(/^https?:\/\/.+/.test(cl[id]||'')) cc++; });
+    }catch(e){}
     return {posts:countArr('pw_blog_posts'), brands:bn, reviews:countArr(K_MANUAL),
-      social:sc, community:DS_FIXED.community, texts:DS_FIXED.texts};
+      social:sc, community:cc, texts:DS_FIXED.texts};
   }
   function setTxt(id,v){ var el=$(id); if(el) el.textContent=v; }
   function relTime(ts){
