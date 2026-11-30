@@ -6,6 +6,38 @@
   function $(id){ return document.getElementById(id); }
   function lockScroll(on){ document.body.style.overflow = on ? 'hidden' : ''; }
 
+  /* ---- Clean URLs: this site lives at /home/, /blog/, ... (each a folder
+     with its own index.html), plus the root / which is the same home page.
+     These helpers work on the live site, on the old .html URLs and on a
+     local file:// preview alike. ---- */
+  var PAGES = ['home','blog','portfolio','work','contact','reviews','skill'];
+  // Relative path from this page to the site root ('./' on the root page,
+  // '../' on a page folder like /contact/ or contact/index.html).
+  function siteRoot(){
+    var parts = window.location.pathname.split('/').filter(function(p){ return p !== ''; });
+    if(!parts.length) return './';
+    var last = parts[parts.length - 1];
+    if(last === 'index.html'){
+      var folder = parts.length >= 2 ? parts[parts.length - 2] : '';
+      return (PAGES.indexOf(folder) !== -1) ? '../' : './';
+    }
+    if(last.indexOf('.html') !== -1) return './';
+    return (PAGES.indexOf(last) !== -1) ? '../' : './';
+  }
+  var ROOT = siteRoot();
+  // The current page's slug: 'home' for / or /home/, 'contact' for /contact/, ...
+  function currentSlug(){
+    var parts = window.location.pathname.split('/').filter(function(p){ return p !== ''; });
+    if(!parts.length) return 'home';
+    var last = parts[parts.length - 1];
+    if(last === 'index.html'){
+      var folder = parts.length >= 2 ? parts[parts.length - 2] : '';
+      return (PAGES.indexOf(folder) !== -1) ? folder : 'home';
+    }
+    if(last.indexOf('.html') !== -1) return last.replace('.html','');
+    return last;
+  }
+
   /* ---- Navigation drawer ---- */
   var menuBtn = $('menu-btn'), drawer = $('nav-drawer'), backdrop = $('drawer-backdrop'), drawerClose = $('drawer-close');
   function openDrawer(){
@@ -29,15 +61,15 @@
   });
   // Highlight the current page in the drawer.
   (function markActive(){
-    var here = window.location.pathname.split('/').pop() || 'index.html';
-    var isHome = (here === '' || here === 'index.html');
+    var here = currentSlug();
     var hash = window.location.hash;
     Array.prototype.slice.call(document.querySelectorAll('.drawer-nav a')).forEach(function(a){
       var href = a.getAttribute('href') || '';
       var parts = href.split('#');
-      var page = parts[0] || 'index.html';
+      // Drawer links are clean paths ('home/', '../work/'): the slug is the folder name.
+      var page = parts[0].replace(/^\.\.\//, '').replace(/^\.\//, '').replace(/\/$/, '') || 'home';
       var h = parts[1] ? '#' + parts[1] : '';
-      var pageHere = (page === here) || (page === 'index.html' && isHome);
+      var pageHere = (page === here);
       var match = h ? (pageHere && hash === h) : (pageHere && (!hash || hash === '#top'));
       a.classList.toggle('active', match);
     });
@@ -47,67 +79,68 @@
   var searchBtn = $('search-btn'), overlay = $('search-overlay'), input = $('search-input'), resultsBox = $('search-results'), searchClose = $('search-close');
   // Site-wide entries: pages plus the brands and projects they hold.
   var SITE_PAGES = [
-    {title: 'Home', snippet: 'Mehedi H. All Mubin — Designer, Video Editor & Social Media Manager', target: 'index.html', section: 'Home', page: true},
-    {title: 'Work', snippet: 'My experience and services.', target: 'work.html', section: 'Work', page: true},
-    {title: 'Portfolio', snippet: 'Selected work and the brands I work with.', target: 'portfolio.html', section: 'Portfolio', page: true},
-    {title: 'Reviews', snippet: 'Real reviews from Google — shown here automatically once connected.', target: 'reviews.html', section: 'Reviews', page: true},
-    {title: 'Contact', snippet: 'Write to me, find my profiles, join my groups.', target: 'contact.html', section: 'Contact', page: true},
-    {title: 'Blog', snippet: 'Notes and updates.', target: 'blog.html', section: 'Blog', page: true},
-    {title: 'Experience', snippet: 'Roles, places and dates as they happened.', target: 'work.html#experience', section: 'Experience'},
-    {title: 'Services', snippet: 'Graphic design, video editing, social media, digital marketing, e-commerce, education content.', target: 'work.html#services', section: 'Services'},
-    {title: 'Connect', snippet: 'My social profiles.', target: 'contact.html#connect', section: 'Connect', page: true},
-    {title: 'Graphic Designer & Video Editor — Jax Corporation', snippet: 'Experience — work.html.', target: 'work.html#experience', section: 'Experience'},
-    {title: 'Founder — QuickShoppingNow (QSN)', snippet: 'Experience — work.html.', target: 'work.html#experience', section: 'Experience'},
-    {title: 'Founder — LUXAUR', snippet: 'Experience — work.html.', target: 'work.html#experience', section: 'Experience'},
-    {title: 'Designer, Video Editor & Social Media Manager — Raju Interior House and Gold Furniture', snippet: 'Experience — work.html.', target: 'work.html#experience', section: 'Experience'},
-    {title: 'Computer Training — NYTA', snippet: 'Experience — work.html.', target: 'work.html#experience', section: 'Experience'},
-    {title: 'Digital Marketing Course — Signature Mind Institute', snippet: 'Experience — work.html.', target: 'work.html#experience', section: 'Experience'},
-    {title: 'SSC (Science) — Gobindaganj Government High School', snippet: 'Experience — work.html.', target: 'work.html#experience', section: 'Experience'},
-    {title: 'Graphic Design', snippet: 'Service — work.html.', target: 'work.html#services', section: 'Services'},
-    {title: 'Video Editing', snippet: 'Service — work.html.', target: 'work.html#services', section: 'Services'},
-    {title: 'Social Media Management', snippet: 'Service — work.html.', target: 'work.html#services', section: 'Services'},
-    {title: 'Digital Marketing', snippet: 'Service — work.html.', target: 'work.html#services', section: 'Services'},
-    {title: 'E-commerce Stores', snippet: 'Service — work.html.', target: 'work.html#services', section: 'Services'},
-    {title: 'Education Content', snippet: 'Service — work.html.', target: 'work.html#services', section: 'Services'},
-    {title: 'QuickShoppingNow', snippet: 'Selected work.', target: 'portfolio.html#portfolio', section: 'Portfolio'},
-    {title: 'LUXAUR', snippet: 'Selected work.', target: 'portfolio.html#portfolio', section: 'Portfolio'},
-    {title: 'Smart Ayan', snippet: 'Selected work.', target: 'portfolio.html#portfolio', section: 'Portfolio'},
-    {title: 'Raju Interior House & Gold Furniture', snippet: 'Selected work.', target: 'portfolio.html#portfolio', section: 'Portfolio'},
-    {title: 'Jax Corporation', snippet: 'A brand I work with.', target: 'portfolio.html#brands', section: 'Brands'},
-    {title: 'Raju Interior House', snippet: 'A brand I work with.', target: 'portfolio.html#brands', section: 'Brands'},
-    {title: 'Gold Furniture', snippet: 'A brand I work with.', target: 'portfolio.html#brands', section: 'Brands'},
-    {title: 'QuickShoppingNow', snippet: 'A brand I work with.', target: 'portfolio.html#brands', section: 'Brands'},
-    {title: 'LUXAUR', snippet: 'A brand I work with.', target: 'portfolio.html#brands', section: 'Brands'},
-    {title: 'Sajghar', snippet: 'A brand I work with.', target: 'portfolio.html#brands', section: 'Brands'},
-    {title: 'Jomidar Fashion', snippet: 'A brand I work with.', target: 'portfolio.html#brands', section: 'Brands'},
-    {title: 'Rekha\'s Craft', snippet: 'A brand I work with.', target: 'portfolio.html#brands', section: 'Brands'},
-    {title: 'Al Mubin Industries', snippet: 'A brand I work with.', target: 'portfolio.html#brands', section: 'Brands'},
-    {title: 'Facebook', snippet: 'My profile on Facebook.', target: 'contact.html#connect', section: 'Connect'},
-    {title: 'Instagram', snippet: 'My profile on Instagram.', target: 'contact.html#connect', section: 'Connect'},
-    {title: 'YouTube', snippet: 'My profile on YouTube.', target: 'contact.html#connect', section: 'Connect'},
-    {title: 'LinkedIn', snippet: 'My profile on LinkedIn.', target: 'contact.html#connect', section: 'Connect'},
-    {title: 'TikTok', snippet: 'My profile on TikTok.', target: 'contact.html#connect', section: 'Connect'},
-    {title: 'Pinterest', snippet: 'My profile on Pinterest.', target: 'contact.html#connect', section: 'Connect'},
-    {title: 'Rumble', snippet: 'My profile on Rumble.', target: 'contact.html#connect', section: 'Connect'},
-    {title: 'Threads', snippet: 'My profile on Threads.', target: 'contact.html#connect', section: 'Connect'},
-    {title: 'X', snippet: 'My profile on X.', target: 'contact.html#connect', section: 'Connect'},
-    {title: 'Telegram', snippet: 'My profile on Telegram.', target: 'contact.html#connect', section: 'Connect'},
-    {title: 'Vimeo', snippet: 'My profile on Vimeo.', target: 'contact.html#connect', section: 'Connect'},
-    {title: 'Snapchat', snippet: 'My profile on Snapchat.', target: 'contact.html#connect', section: 'Connect'},
-    {title: 'Reddit', snippet: 'My profile on Reddit.', target: 'contact.html#connect', section: 'Connect'},
-    {title: 'Tumblr', snippet: 'My profile on Tumblr.', target: 'contact.html#connect', section: 'Connect'},
-    {title: 'Discord', snippet: 'My profile on Discord.', target: 'contact.html#connect', section: 'Connect'},
-    {title: 'WhatsApp', snippet: 'My profile on WhatsApp.', target: 'contact.html#connect', section: 'Connect'},
-    {title: 'Behance', snippet: 'My profile on Behance.', target: 'contact.html#connect', section: 'Connect'},
-    {title: 'Dribbble', snippet: 'My profile on Dribbble.', target: 'contact.html#connect', section: 'Connect'},
-    {title: 'Adobe Stock', snippet: 'My profile on Adobe Stock.', target: 'contact.html#connect', section: 'Connect'},
-    {title: 'Shutterstock', snippet: 'My profile on Shutterstock.', target: 'contact.html#connect', section: 'Connect'},
-    {title: 'iStock', snippet: 'My profile on iStock.', target: 'contact.html#connect', section: 'Connect'},
-    {title: 'Alamy', snippet: 'My profile on Alamy.', target: 'contact.html#connect', section: 'Connect'},
-    {title: 'Depositphotos', snippet: 'My profile on Depositphotos.', target: 'contact.html#connect', section: 'Connect'},
-    {title: 'Dreamstime', snippet: 'My profile on Dreamstime.', target: 'contact.html#connect', section: 'Connect'},
-    {title: '123RF', snippet: 'My profile on 123RF.', target: 'contact.html#connect', section: 'Connect'},
-    {title: 'Freepik', snippet: 'My profile on Freepik.', target: 'contact.html#connect', section: 'Connect'},
+    {title: 'Home', snippet: 'Mehedi H. All Mubin — Designer, Video Editor & Social Media Manager', target: 'home/', section: 'Home', page: true},
+    {title: 'Work', snippet: 'My experience and services.', target: 'work/', section: 'Work', page: true},
+    {title: 'Portfolio', snippet: 'Selected work and the brands I work with.', target: 'portfolio/', section: 'Portfolio', page: true},
+    {title: 'Reviews', snippet: 'Real reviews from Google — shown here automatically once connected.', target: 'reviews/', section: 'Reviews', page: true},
+    {title: 'Contact', snippet: 'Write to me, find my profiles, join my groups.', target: 'contact/', section: 'Contact', page: true},
+    {title: 'Blog', snippet: 'Notes and updates.', target: 'blog/', section: 'Blog', page: true},
+    {title: 'Skills', snippet: 'Core skills, tools and services.', target: 'skill/', section: 'Skills', page: true},
+    {title: 'Experience', snippet: 'Roles, places and dates as they happened.', target: 'work/#experience', section: 'Experience'},
+    {title: 'Services', snippet: 'Graphic design, video editing, social media, digital marketing, e-commerce, education content.', target: 'work/#services', section: 'Services'},
+    {title: 'Connect', snippet: 'My social profiles.', target: 'contact/#connect', section: 'Connect', page: true},
+    {title: 'Graphic Designer & Video Editor — Jax Corporation', snippet: 'Experience — work.html.', target: 'work/#experience', section: 'Experience'},
+    {title: 'Founder — QuickShoppingNow (QSN)', snippet: 'Experience — work.html.', target: 'work/#experience', section: 'Experience'},
+    {title: 'Founder — LUXAUR', snippet: 'Experience — work.html.', target: 'work/#experience', section: 'Experience'},
+    {title: 'Designer, Video Editor & Social Media Manager — Raju Interior House and Gold Furniture', snippet: 'Experience — work.html.', target: 'work/#experience', section: 'Experience'},
+    {title: 'Computer Training — NYTA', snippet: 'Experience — work.html.', target: 'work/#experience', section: 'Experience'},
+    {title: 'Digital Marketing Course — Signature Mind Institute', snippet: 'Experience — work.html.', target: 'work/#experience', section: 'Experience'},
+    {title: 'SSC (Science) — Gobindaganj Government High School', snippet: 'Experience — work.html.', target: 'work/#experience', section: 'Experience'},
+    {title: 'Graphic Design', snippet: 'Service — work.html.', target: 'work/#services', section: 'Services'},
+    {title: 'Video Editing', snippet: 'Service — work.html.', target: 'work/#services', section: 'Services'},
+    {title: 'Social Media Management', snippet: 'Service — work.html.', target: 'work/#services', section: 'Services'},
+    {title: 'Digital Marketing', snippet: 'Service — work.html.', target: 'work/#services', section: 'Services'},
+    {title: 'E-commerce Stores', snippet: 'Service — work.html.', target: 'work/#services', section: 'Services'},
+    {title: 'Education Content', snippet: 'Service — work.html.', target: 'work/#services', section: 'Services'},
+    {title: 'QuickShoppingNow', snippet: 'Selected work.', target: 'portfolio/#portfolio', section: 'Portfolio'},
+    {title: 'LUXAUR', snippet: 'Selected work.', target: 'portfolio/#portfolio', section: 'Portfolio'},
+    {title: 'Smart Ayan', snippet: 'Selected work.', target: 'portfolio/#portfolio', section: 'Portfolio'},
+    {title: 'Raju Interior House & Gold Furniture', snippet: 'Selected work.', target: 'portfolio/#portfolio', section: 'Portfolio'},
+    {title: 'Jax Corporation', snippet: 'A brand I work with.', target: 'portfolio/#brands', section: 'Brands'},
+    {title: 'Raju Interior House', snippet: 'A brand I work with.', target: 'portfolio/#brands', section: 'Brands'},
+    {title: 'Gold Furniture', snippet: 'A brand I work with.', target: 'portfolio/#brands', section: 'Brands'},
+    {title: 'QuickShoppingNow', snippet: 'A brand I work with.', target: 'portfolio/#brands', section: 'Brands'},
+    {title: 'LUXAUR', snippet: 'A brand I work with.', target: 'portfolio/#brands', section: 'Brands'},
+    {title: 'Sajghar', snippet: 'A brand I work with.', target: 'portfolio/#brands', section: 'Brands'},
+    {title: 'Jomidar Fashion', snippet: 'A brand I work with.', target: 'portfolio/#brands', section: 'Brands'},
+    {title: 'Rekha\'s Craft', snippet: 'A brand I work with.', target: 'portfolio/#brands', section: 'Brands'},
+    {title: 'Al Mubin Industries', snippet: 'A brand I work with.', target: 'portfolio/#brands', section: 'Brands'},
+    {title: 'Facebook', snippet: 'My profile on Facebook.', target: 'contact/#connect', section: 'Connect'},
+    {title: 'Instagram', snippet: 'My profile on Instagram.', target: 'contact/#connect', section: 'Connect'},
+    {title: 'YouTube', snippet: 'My profile on YouTube.', target: 'contact/#connect', section: 'Connect'},
+    {title: 'LinkedIn', snippet: 'My profile on LinkedIn.', target: 'contact/#connect', section: 'Connect'},
+    {title: 'TikTok', snippet: 'My profile on TikTok.', target: 'contact/#connect', section: 'Connect'},
+    {title: 'Pinterest', snippet: 'My profile on Pinterest.', target: 'contact/#connect', section: 'Connect'},
+    {title: 'Rumble', snippet: 'My profile on Rumble.', target: 'contact/#connect', section: 'Connect'},
+    {title: 'Threads', snippet: 'My profile on Threads.', target: 'contact/#connect', section: 'Connect'},
+    {title: 'X', snippet: 'My profile on X.', target: 'contact/#connect', section: 'Connect'},
+    {title: 'Telegram', snippet: 'My profile on Telegram.', target: 'contact/#connect', section: 'Connect'},
+    {title: 'Vimeo', snippet: 'My profile on Vimeo.', target: 'contact/#connect', section: 'Connect'},
+    {title: 'Snapchat', snippet: 'My profile on Snapchat.', target: 'contact/#connect', section: 'Connect'},
+    {title: 'Reddit', snippet: 'My profile on Reddit.', target: 'contact/#connect', section: 'Connect'},
+    {title: 'Tumblr', snippet: 'My profile on Tumblr.', target: 'contact/#connect', section: 'Connect'},
+    {title: 'Discord', snippet: 'My profile on Discord.', target: 'contact/#connect', section: 'Connect'},
+    {title: 'WhatsApp', snippet: 'My profile on WhatsApp.', target: 'contact/#connect', section: 'Connect'},
+    {title: 'Behance', snippet: 'My profile on Behance.', target: 'contact/#connect', section: 'Connect'},
+    {title: 'Dribbble', snippet: 'My profile on Dribbble.', target: 'contact/#connect', section: 'Connect'},
+    {title: 'Adobe Stock', snippet: 'My profile on Adobe Stock.', target: 'contact/#connect', section: 'Connect'},
+    {title: 'Shutterstock', snippet: 'My profile on Shutterstock.', target: 'contact/#connect', section: 'Connect'},
+    {title: 'iStock', snippet: 'My profile on iStock.', target: 'contact/#connect', section: 'Connect'},
+    {title: 'Alamy', snippet: 'My profile on Alamy.', target: 'contact/#connect', section: 'Connect'},
+    {title: 'Depositphotos', snippet: 'My profile on Depositphotos.', target: 'contact/#connect', section: 'Connect'},
+    {title: 'Dreamstime', snippet: 'My profile on Dreamstime.', target: 'contact/#connect', section: 'Connect'},
+    {title: '123RF', snippet: 'My profile on 123RF.', target: 'contact/#connect', section: 'Connect'},
+    {title: 'Freepik', snippet: 'My profile on Freepik.', target: 'contact/#connect', section: 'Connect'},
   ];
   var index = [], activeIndex = -1;
   // Build the search index: this page's real sections plus the site entries.
@@ -152,7 +185,7 @@
   function isSearchOpen(){ return overlay.classList.contains('open'); }
   function goTo(item){
     closeSearch();
-    if(item.target.indexOf('.html') !== -1){ window.location.href = item.target; return; }
+    if(item.target.indexOf('/') !== -1){ window.location.href = ROOT + item.target; return; }
     var el = document.getElementById(item.target);
     if(el) el.scrollIntoView({behavior: 'smooth', block: 'start'});
   }

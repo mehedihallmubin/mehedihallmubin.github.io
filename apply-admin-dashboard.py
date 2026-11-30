@@ -11,7 +11,7 @@ from collections import Counter
 
 HERE = '/home/hatch/workspace/goals/personal-website/rebuild'
 PAGES = ['01. index.html', '07. blog.html', '08. portfolio.html',
-         '09. work.html', '11. contact.html', '12. reviews.html']
+         '09. work.html', '10. skill.html', '11. contact.html', '12. reviews.html']
 REQUIRED_IDS = [
     'admin-modal', 'admin-h', 'admin-close', 'admin-logout', 'admin-bell',
     'admin-tab-more', 'admin-more-menu', 'admin-tab-menu', 'admin-side-backdrop',
@@ -24,20 +24,30 @@ REQUIRED_IDS = [
     'ds-ag-community', 'ds-ag-texts',
     'admin-link', 'admin-widget', 'mr-name', 'mr-stars', 'mr-text', 'mr-add',
     'mr-list', 'admin-save', 'admin-saved',
-    'social-save', 'social-saved', 'community-save', 'community-saved',
+    'community-save', 'community-saved',
     'bp-title', 'bp-text', 'bp-add', 'bp-cancel', 'bp-list',
     'br-name', 'br-role', 'br-line', 'br-add', 'br-cancel', 'br-list',
+    'br-add-open', 'br-add-form',
     'tx-list', 'tx-save', 'tx-reset', 'tx-saved',
     'admin-clear-data', 'admin-cleared',
+    'set-title', 'set-tagline', 'set-meta', 'set-meta-count', 'set-url',
+    'set-favicon-img', 'set-favicon-change', 'set-favicon-remove', 'set-favicon-file',
+    'set-vis', 'set-dark', 'set-anim', 'set-analytics',
+    'set-save', 'set-clear', 'set-backup', 'set-restore', 'set-restore-file',
+    'set-info-version', 'set-info-saved', 'set-info-posts', 'set-info-storage',
+    'set-info-storage-pct', 'set-storage-fill',
+    'set-reset', 'set-reset-done',
+    'cz-pic-img', 'cz-pic-change', 'cz-pic-remove', 'cz-pic-file',
+    'cz-banner-img', 'cz-banner-empty', 'cz-banner-change', 'cz-banner-remove', 'cz-banner-file',
+    'cz-name', 'cz-role', 'cz-email', 'cz-phone', 'cz-location', 'cz-about', 'cz-about-count', 'cz-save',
+    'an-period', 'an-export', 'an-chart', 'an-chart-sub',
+    'mawa-login', 'mawa-id', 'mawa-pass', 'mawa-error', 'mawa-submit',
+    'sl-add-open', 'sl-add-form', 'sl-add-platform', 'sl-add-name-wrap',
+    'sl-add-name', 'sl-add-url', 'sl-add-save', 'sl-add-cancel', 'sl-list',
 ]
-SOCIAL_IDS = ['sl-' + p for p in ['facebook', 'instagram', 'youtube', 'linkedin',
-    'tiktok', 'pinterest', 'rumble', 'threads', 'x', 'telegram', 'vimeo',
-    'snapchat', 'reddit', 'tumblr', 'discord', 'whatsapp', 'behance',
-    'dribbble', 'adobe-stock', 'shutterstock', 'istock', 'alamy',
-    'depositphotos', 'dreamstime', '123rf', 'freepik']]
 COMMUNITY_IDS = ['cl-' + p for p in ['discord', 'whatsapp', 'telegram',
     'facebook', 'youtube', 'reddit', 'instagram', 'x', 'linkedin']]
-REQUIRED_IDS += SOCIAL_IDS + COMMUNITY_IDS
+REQUIRED_IDS += COMMUNITY_IDS
 
 
 def main():
