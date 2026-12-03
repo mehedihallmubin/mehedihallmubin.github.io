@@ -162,11 +162,11 @@
     setTxt('ds-ag-posts', c.posts); setTxt('ds-ag-brands', c.brands); setTxt('ds-ag-reviews', c.reviews);
     setTxt('ds-ag-social', c.social); setTxt('ds-ag-community', c.community); setTxt('ds-ag-texts', c.texts);
     // Donut: real distribution over Blog / Brands / Reviews / Community / Texts.
-    var cats=[['Blog Posts',c.posts,'rgba(220,20,60,.35)'],['Brands',c.brands,'#8B0000'],['Reviews',c.reviews,'rgba(220,20,60,.25)'],['Community',c.community,'rgba(220,20,60,.6)'],['Texts',c.texts,'#DC143C']];
+    var cats=[['Blog Posts',c.posts,'#2563EB'],['Brands',c.brands,'#1D4ED8'],['Reviews',c.reviews,'#3B82F6'],['Community',c.community,'#EA580C'],['Texts',c.texts,'#60A5FA']];
     var total=cats.reduce(function(s,x){ return s+x[1]; },0);
     var donut=$('ds-donut'), legend=$('ds-donut-legend'), center=$('ds-donut-center');
     if(donut){
-      if(total===0){ donut.style.background='rgba(255,255,255,.08)'; if(center) center.innerHTML='No<br>content'; }
+      if(total===0){ donut.style.background='#E2E8F0'; if(center) center.innerHTML='No<br>content'; }
       else{
         var stops=[], acc=0;
         cats.forEach(function(x){ var p=x[1]/total*100; stops.push(x[2]+' '+acc+'% '+(acc+p)+'%'); acc+=p; });

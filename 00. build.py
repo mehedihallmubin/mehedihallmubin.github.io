@@ -84,6 +84,11 @@ def clean_links(html, depth):
         html = html.replace('src="m-logo.png"', 'src="../m-logo.png"')
         html = html.replace('src="mehedi-portrait.jpg"', 'src="../mehedi-portrait.jpg"')
         html = html.replace('href="m-logo.png"', 'href="../m-logo.png"')
+        # The inlined JS also resolves these images relative to the page
+        # (03. reviews.js favicon/portrait defaults). Without this, every
+        # folder page 404s on the settings favicon image.
+        html = html.replace("'m-logo.png'", "'../m-logo.png'")
+        html = html.replace("'mehedi-portrait.jpg'", "'../mehedi-portrait.jpg'")
     return html
 
 
