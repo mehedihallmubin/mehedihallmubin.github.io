@@ -1393,7 +1393,49 @@ a.hp-tool {min-width:44px;min-height:44px}
 @media(max-width:380px){.hp-hero-main{gap:12px;padding:16px}.hp-portrait{width:88px;flex-basis:88px}.hp-portrait img{height:140px}.hp-hero-info h1{font-size:24px}}
 .hp-stat span br {display:block}
 .hp-brand-tile.bt-luxaur {font-size:7px}
+
+/* Compact studio interface with dimensional glass */
+body {font-family:'Inter','Archivo',system-ui,sans-serif;font-size:14px}
+.hp-wrap {max-width:1120px;gap:12px;padding-top:18px}
+.hp-hero,.hp-row2,.hp-row3,.hp-side3 {gap:12px}
+.hp-hero-main {padding:20px;gap:20px;position:relative}
+.hp-hero-info h1 {font-family:'Inter',system-ui,sans-serif;font-size:30px;font-weight:650;letter-spacing:-1.2px}
+.hp-hero-info .hp-desc {font-size:13px;line-height:1.65}
+.hp-hero-info .hp-role {font-size:13px}
+.hp-portrait {width:124px;flex-basis:124px}
+.hp-portrait img {height:180px}
+.hp-panel {padding:16px}
+.hp-panel h2 {font-family:'Inter',system-ui,sans-serif;font-size:17px;font-weight:600;letter-spacing:-.4px;margin-bottom:14px}
+.hp-about p {font-size:13px;line-height:1.7}
+.hp-brand {padding:12px}
+.hp-brand-tile {margin-bottom:8px}
+.hp-stat {padding:12px}
+.hp-stat b {font-size:22px}
+.hp-timeline b,.hp-brand-txt b {font-size:12px}
+.hp-svc-grid div {padding:12px 6px}
+.hp-svc-grid svg,.hp-h-ic svg {width:17px;height:17px}
+.hp-work-txt b {font-size:16px}
+.hp-work-txt span {font-size:12px}
+.hp-work {padding:16px}
+.hp-panel,.hp-hero-main {background:radial-gradient(circle at var(--light-x,30%) var(--light-y,10%),rgba(255,255,255,.13),transparent 65%),linear-gradient(140deg,rgba(255,255,255,.07),rgba(25,27,45,.25));box-shadow:inset 0 1px 0 #ffffff35,inset 0 -1px 0 #ffffff08,0 8px 24px #0003;transition:transform .25s ease,border-color .25s ease}
+.hp-panel:hover {border-color:#ffffff45}
+.studio-object {height:70px;width:80px;perspective:400px;position:relative;flex:none;margin-left:auto;display:grid;place-items:center}
+.glass-cube {width:38px;height:38px;position:relative;transform-style:preserve-3d;animation:studio-spin 16s linear infinite}
+.glass-cube i {position:absolute;inset:0;border:1px solid #ffffff80;background:linear-gradient(135deg,#ff648b70,#aa9aff20);box-shadow:inset 0 0 14px #ffffff25;backface-visibility:visible}
+.glass-cube i:nth-child(1){transform:translateZ(19px)}
+.glass-cube i:nth-child(2){transform:rotateY(180deg) translateZ(19px)}
+.glass-cube i:nth-child(3){transform:rotateY(90deg) translateZ(19px)}
+.glass-cube i:nth-child(4){transform:rotateY(-90deg) translateZ(19px)}
+.glass-cube i:nth-child(5){transform:rotateX(90deg) translateZ(19px)}
+.glass-cube i:nth-child(6){transform:rotateX(-90deg) translateZ(19px)}
+@keyframes studio-spin {from{transform:rotateX(-20deg) rotateY(0deg) rotateZ(15deg)}to{transform:rotateX(-20deg) rotateY(360deg) rotateZ(15deg)}}
+.studio-object::after {content:'';position:absolute;bottom:0;width:44px;height:8px;background:#f570a050;filter:blur(7px);border-radius:50%}
+.glass-motion {font:inherit;font-size:12px;color:var(--muted2);background:transparent;border:1px solid var(--glass-border);border-radius:10px;min-height:44px;padding:8px 12px;cursor:pointer}
+.motion-paused .glass-cube {animation-play-state:paused}
+@media(max-width:760px){.hp-hero-info h1{font-size:25px}.hp-portrait{width:95px;flex-basis:95px}.hp-portrait img{height:145px}.hp-hero-main{padding:16px;gap:14px}.hp-panel{padding:16px}.hp-desc{font-size:13px}.hp-head .brand-name{font-family:inherit}.studio-object{width:65px}}
+@media(prefers-reduced-motion:reduce){.glass-cube{animation:none;transform:rotateX(-20deg) rotateY(35deg)}.hp-panel{transition:none}}
 </style>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;650;700&display=swap">
 </head>
 <body>
 <div class="glow glow-a"></div>
@@ -1479,7 +1521,7 @@ a.hp-tool {min-width:44px;min-height:44px}
           <div class="hp-stat"><span class="hp-stat-ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.9"/><path d="M16 3.1a4 4 0 0 1 0 7.8"/></svg></span><b>10</b><span>Brands<br>Worked With</span></div>
           <div class="hp-stat"><span class="hp-stat-ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 21h8M12 17v4M7 4h10v6a5 5 0 0 1-10 0z"/><path d="M7 6H4a1 1 0 0 0-1 1c0 2.5 2 4 4 4M17 6h3a1 1 0 0 1 1 1c0 2.5-2 4-4 4"/></svg></span><b>100%</b><span>Client<br>Satisfaction</span></div>
         </div>
-        <div class="hp-skills" id="skills">
+        <div class="hp-skills" id="skills"><div class="studio-object" aria-hidden="true"><div class="glass-cube"><i></i><i></i><i></i><i></i><i></i><i></i></div></div>
           <span class="hp-skills-h">Core<br>Skills</span>
           <span class="hp-tool hp-tool-ps" title="Photoshop">Ps</span>
           <span class="hp-tool hp-tool-ai" title="Illustrator">Ai</span>
@@ -1571,6 +1613,7 @@ a.hp-tool {min-width:44px;min-height:44px}
       </div>
     </section>
   </div>
+<div class="wrap" style="display:flex;justify-content:flex-end;padding-bottom:12px"><button class="glass-motion" type="button" aria-pressed="false">Pause effects</button></div>
 </main>
 
 <!-- Footer (home redesign, Option A) -->
@@ -4283,5 +4326,18 @@ a.hp-tool {min-width:44px;min-height:44px}
   render();
 })();
 </script>
-</body>
+<script>
+(()=>{
+const reduced=matchMedia('(prefers-reduced-motion: reduce)');
+const button=document.querySelector('.glass-motion');
+let paused=reduced.matches;
+function sync(){document.body.classList.toggle('motion-paused',paused);button.setAttribute('aria-pressed',String(paused));button.textContent=paused?'Resume effects':'Pause effects';}
+button.addEventListener('click',()=>{paused=!paused;sync()});reduced.addEventListener('change',e=>{paused=e.matches;sync()});sync();
+if(matchMedia('(hover:hover) and (pointer:fine)').matches){
+ document.querySelectorAll('.hp-panel,.hp-hero-main').forEach(card=>{
+ card.addEventListener('pointermove',e=>{if(paused||reduced.matches)return;const r=card.getBoundingClientRect();const x=(e.clientX-r.left)/r.width;const y=(e.clientY-r.top)/r.height;card.style.setProperty('--light-x',`${x*100}%`);card.style.setProperty('--light-y',`${y*100}%`);card.style.transform=`perspective(1000px) rotateX(${(0.5-y)*2}deg) rotateY(${(x-0.5)*2}deg)`;});
+ card.addEventListener('pointerleave',()=>{card.style.transform='';});
+ });}
+})();
+</script></body>
 </html>

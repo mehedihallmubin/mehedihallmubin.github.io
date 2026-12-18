@@ -9,6 +9,7 @@
 <meta name="description" content="Mehedi H. All Mubin — designer, video editor and social media manager. Founder of QuickShoppingNow and LUXAUR. Portfolio at the bottom of this page.">
 <link rel="icon" type="image/png" href="m-logo.png">
 <link rel="stylesheet" href="02. styles.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;650;700&display=swap">
 </head>
 <body>
 <div class="glow glow-a"></div>
@@ -94,7 +95,7 @@
           <div class="hp-stat"><span class="hp-stat-ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.9"/><path d="M16 3.1a4 4 0 0 1 0 7.8"/></svg></span><b>10</b><span>Brands<br>Worked With</span></div>
           <div class="hp-stat"><span class="hp-stat-ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 21h8M12 17v4M7 4h10v6a5 5 0 0 1-10 0z"/><path d="M7 6H4a1 1 0 0 0-1 1c0 2.5 2 4 4 4M17 6h3a1 1 0 0 1 1 1c0 2.5-2 4-4 4"/></svg></span><b>100%</b><span>Client<br>Satisfaction</span></div>
         </div>
-        <div class="hp-skills" id="skills">
+        <div class="hp-skills" id="skills"><div class="studio-object" aria-hidden="true"><div class="glass-cube"><i></i><i></i><i></i><i></i><i></i><i></i></div></div>
           <span class="hp-skills-h">Core<br>Skills</span>
           <span class="hp-tool hp-tool-ps" title="Photoshop">Ps</span>
           <span class="hp-tool hp-tool-ai" title="Illustrator">Ai</span>
@@ -186,6 +187,7 @@
       </div>
     </section>
   </div>
+<div class="wrap" style="display:flex;justify-content:flex-end;padding-bottom:12px"><button class="glass-motion" type="button" aria-pressed="false">Pause effects</button></div>
 </main>
 
 <!-- Footer (home redesign, Option A) -->
@@ -866,5 +868,18 @@
 <script src="16. texts.js"></script>
 <script src="06. header.js"></script>
 <script src="13. community.js"></script>
-</body>
+<script>
+(()=>{
+const reduced=matchMedia('(prefers-reduced-motion: reduce)');
+const button=document.querySelector('.glass-motion');
+let paused=reduced.matches;
+function sync(){document.body.classList.toggle('motion-paused',paused);button.setAttribute('aria-pressed',String(paused));button.textContent=paused?'Resume effects':'Pause effects';}
+button.addEventListener('click',()=>{paused=!paused;sync()});reduced.addEventListener('change',e=>{paused=e.matches;sync()});sync();
+if(matchMedia('(hover:hover) and (pointer:fine)').matches){
+ document.querySelectorAll('.hp-panel,.hp-hero-main').forEach(card=>{
+ card.addEventListener('pointermove',e=>{if(paused||reduced.matches)return;const r=card.getBoundingClientRect();const x=(e.clientX-r.left)/r.width;const y=(e.clientY-r.top)/r.height;card.style.setProperty('--light-x',`${x*100}%`);card.style.setProperty('--light-y',`${y*100}%`);card.style.transform=`perspective(1000px) rotateX(${(0.5-y)*2}deg) rotateY(${(x-0.5)*2}deg)`;});
+ card.addEventListener('pointerleave',()=>{card.style.transform='';});
+ });}
+})();
+</script></body>
 </html>
